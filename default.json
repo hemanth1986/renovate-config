@@ -243,6 +243,12 @@
       "dependencyDashboardApproval": true
     },
     {
+      "description": "Skip the downloaded EmbedPDF engine reference copy. Its development dependencies belong to the upstream build.",
+      "matchRepositories": ["hemanth1986/innovtools"],
+      "matchFileNames": ["tools/Redbeam/.tools/engine-reference/**"],
+      "enabled": false
+    },
+    {
       "description": "Preserve the historical context-mode wiring snapshot; the installed plugin is maintained through its marketplace.",
       "matchRepositories": ["hemanth1986/AIRulesHub"],
       "matchFileNames": ["Claude/Plugins/ThirdParty/context-mode/**"],
