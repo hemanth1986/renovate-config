@@ -291,6 +291,16 @@
       "labels": ["dependencies", "database - review"],
       "groupName": null,
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Keep TypeScript 7 visible for separate approval. Do not mix it with an app's routine dependency updates.",
+      "matchPackageNames": ["typescript"],
+      "matchDatasources": ["npm"],
+      "matchNewValue": "/^[~^]?7[.]/",
+      "groupName": null,
+      "groupSlug": null,
+      "automerge": false,
+      "dependencyDashboardApproval": true
     }
   ],
   "customManagers": [

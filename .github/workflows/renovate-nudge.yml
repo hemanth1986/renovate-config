@@ -2,7 +2,7 @@ name: Nightly Renovate nudge
 
 # Why this exists: the free hosted Renovate app visits a repository about twice a day and does one
 # step per visit (open a PR, update it, or merge it). A ready PR therefore sat for days. This job
-# asks Renovate to run again on every repository that has a waiting automerge PR, by ticking the
+# asks Renovate to run again on repositories with waiting PRs and on quiet dashboards, by ticking the
 # "manual job" box on that repository's Dependency Dashboard. Renovate still decides what merges:
 # the 3-day wait, the tests and the merge window in default.json all apply unchanged.
 #
@@ -22,7 +22,7 @@ permissions: {}
 
 jobs:
   nudge:
-    name: Ask Renovate to run where a PR is waiting
+    name: Refresh waiting PRs and quiet dashboards
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -34,7 +34,7 @@ jobs:
           - owner: innovspatial
             secret: RENOVATE_NUDGE_TOKEN_INNOVSPATIAL
     steps:
-      - name: Tick the manual-job box on each repository with a waiting PR
+      - name: Request scans for waiting PRs and quiet dashboards
         env:
           GH_TOKEN: ${{ secrets[matrix.secret] }}
           OWNER: ${{ matrix.owner }}
@@ -51,8 +51,18 @@ jobs:
             --jq '.items[] | select((.body // "") | test("\\*\\*Automerge\\*\\*: Enabled")) | .repository_url | sub("^https://api.github.com/repos/"; "")' \
             2>/dev/null | sort -u) || { echo "::error::Listing waiting PRs failed."; exit 1; }
 
+          # Include private and public repositories even if Renovate never opened a PR.
+          # Spread stale work across runs. An outstanding request is never ticked twice.
+          cutoff=$(date -u -d '36 hours ago' +%FT%TZ)
+          quiet=$(gh api -X GET search/issues --paginate \
+            -f q="is:issue is:open archived:false author:app/renovate user:${OWNER} in:title \"Dependency Dashboard\" updated:<${cutoff}" -f per_page=100 \
+            --jq '.items[] | select(.title == "Dependency Dashboard") | .repository_url | sub("^https://api.github.com/repos/"; "")' \
+            2>/dev/null | sort -u) || { echo "::error::Dashboard discovery failed."; exit 1; }
+          repos=$(printf '%s\n' "$repos" "$quiet" | sort -u)
           total=0; ticked=0; already=0; missing=0; failed=0
           for repo in $repos; do
+            [[ "$repo" == "$OWNER/"* && "$repo" =~ ^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ ]] || exit 1
+            case "$repo" in */twentycrm-innovspatial|*/twenty-innovspatial|*/sendy-innovspatial) continue ;; esac
             total=$((total + 1))
             issue=$(gh api -X GET "repos/${repo}/issues" -f creator='renovate[bot]' -f state=open -f per_page=100 \
               --jq '[.[] | select(.pull_request | not) | select(.title == "Dependency Dashboard")][0] | {number, body}' \
@@ -75,12 +85,12 @@ jobs:
             esac
           done
 
-          echo "Repositories with a waiting automerge PR: ${total}"
+          echo "Repositories considered: ${total}"
           echo "Renovate asked to run: ${ticked}"
           echo "Run already requested: ${already}"
           echo "No dashboard box found: ${missing}"
           echo "Failed: ${failed}"
-          if [ "$failed" -gt 0 ]; then
-            echo "::error::${failed} repositories could not be nudged."
+          if [ "$failed" -gt 0 ] || [ "$missing" -gt 0 ]; then
+            echo "::error::${failed} requests failed and ${missing} dashboards lacked a trigger."
             exit 1
           fi
