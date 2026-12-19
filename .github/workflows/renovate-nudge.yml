@@ -45,6 +45,13 @@ jobs:
             exit 1
           fi
 
+          # Print only the authentication status, never the response or headers.
+          status=$(gh api -i user 2>/dev/null | awk 'NR==1 {print $2}') || true
+          if [ "$status" != 200 ]; then
+            echo "::error::GitHub authentication failed for $OWNER (HTTP ${status:-unknown})."
+            exit 1
+          fi
+
           # Open Renovate PRs for this account that Renovate itself marks as automerge.
           repos=$(gh api -X GET search/issues --paginate \
             -f q="is:pr is:open author:app/renovate user:${OWNER}" -f per_page=100 \
