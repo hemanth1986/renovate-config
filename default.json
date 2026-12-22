@@ -301,9 +301,54 @@
       "groupSlug": null,
       "automerge": false,
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Review the shared v16 image before rebuilding live staff HR.",
+      "matchRepositories": [
+        "innovspatial/frappe-rehearsal-innovspatial"
+      ],
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/innovspatial/frappe-hrms-innovspatial"
+      ],
+      "allowedVersions": "/^v16$/",
+      "enabled": true,
+      "pinDigests": true,
+      "automerge": false,
+      "groupName": null,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Keep tenant recovery on PostgreSQL 18 with explicit review.",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/innovspatial/postgres-pgbackrest"
+      ],
+      "allowedVersions": "/^18[.]/",
+      "enabled": true,
+      "pinDigests": true,
+      "automerge": false,
+      "groupName": null,
+      "dependencyDashboardApproval": true
     }
   ],
   "customManagers": [
+    {
+      "description": "Track digest pins in tenant recovery labels, in mapping and list form.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "innovspatial\\.restore\\.store\\.tenant\\.image[\"']?\\s*[:=]\\s*[\"']?(?<depName>ghcr\\.io/innovspatial/postgres-pgbackrest):(?<currentValue>\\d+\\.\\d+-trixie)@(?<currentDigest>sha256:[0-9a-f]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
     {
       "description": "Track self-built apps that pin an upstream GitHub release tag in their compose build context (e.g. context: \"https://github.com/<owner>/<repo>.git#vX.Y.Z\"). Centralized from aiometadata-personal.",
       "customType": "regex",
