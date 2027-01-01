@@ -170,7 +170,7 @@
     },
     {
       "description": "Do not update our organization-built deployment images; their source repositories publish them.",
-      "matchRepositories": ["!hemanth1986/twentycrm-innovspatial", "!innovspatial/twenty-innovspatial"],
+      "matchRepositories": ["!innovspatial/twentycrm-innovspatial", "!innovspatial/twenty-innovspatial"],
       "matchPackageNames": ["ghcr.io/innovspatial/**"],
       "enabled": false
     },
@@ -232,7 +232,7 @@
     },
     {
       "description": "Twenty test-driver dependencies are trusted tooling: require reviewed PRs instead of automatic code changes. One grouped PR, because the Bun and Playwright pins sit on adjacent lines and separate PRs conflict after the first merge.",
-      "matchRepositories": ["hemanth1986/twentycrm-innovspatial"],
+      "matchRepositories": ["innovspatial/twentycrm-innovspatial"],
       "matchFileNames": ["upgrade/TestDriver.Dockerfile"],
       "groupName": "Twenty test driver",
       "automerge": false,
@@ -244,13 +244,13 @@
     },
     {
       "description": "Skip the downloaded EmbedPDF engine reference copy. Its development dependencies belong to the upstream build.",
-      "matchRepositories": ["hemanth1986/innovtools"],
+      "matchRepositories": ["innovspatial/innovtools"],
       "matchFileNames": ["tools/Redbeam/.tools/engine-reference/**"],
       "enabled": false
     },
     {
       "description": "Preserve the historical context-mode wiring snapshot; the installed plugin is maintained through its marketplace.",
-      "matchRepositories": ["hemanth1986/AIRulesHub"],
+      "matchRepositories": ["innovspatial/AIRulesHub"],
       "matchFileNames": ["Claude/Plugins/ThirdParty/context-mode/**"],
       "enabled": false
     },
@@ -275,7 +275,7 @@
     },
     {
       "description": "Review database image updates together with Backrest, pgBackRest and Restore Console recovery contracts.",
-      "matchRepositories": ["!hemanth1986/twentycrm-innovspatial", "!innovspatial/twenty-innovspatial"],
+      "matchRepositories": ["!innovspatial/twentycrm-innovspatial", "!innovspatial/twenty-innovspatial"],
       "matchDatasources": ["docker"],
       "matchPackageNames": [
         "postgres", "docker.io/postgres", "docker.io/library/postgres",
